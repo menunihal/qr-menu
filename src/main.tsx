@@ -1,0 +1,14 @@
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import './index.css'
+import PublicMenu from './pages/PublicMenu'
+import Login from './pages/Login'
+import Dashboard from './pages/Dashboard'
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode><BrowserRouter><Routes>
+    <Route path="/menu/:slug" element={<PublicMenu />} />
+    <Route path="/admin/login" element={<Login />} />
+    <Route path="/admin" element={<Dashboard />} />
+    <Route path="*" element={<p className="p-8 text-mute text-center">Scan a restaurant's QR code to view its menu.</p>} />
+  </Routes></BrowserRouter></React.StrictMode>)
