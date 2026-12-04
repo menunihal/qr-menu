@@ -8,6 +8,33 @@ const Dot = ({ t }: { t: Item['food_type'] }) => {
   return <span title={t === 'veg' ? 'Vegetarian' : 'Non-vegetarian'} className="inline-flex w-4 h-4 items-center justify-center rounded-[3px] border-[1.5px] shrink-0" style={{ borderColor: c }}><span className="w-2 h-2 rounded-full" style={{ background: c }} /></span>
 }
 
+function Detail({ i, onClose }: { i: Item; onClose: () => void }) {
+  const [broken, setBroken] = useState(false)
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', k)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = prev }
+  }, [onClose])
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-end bg-black/50" onClick={onClose} role="dialog" aria-modal="true" aria-label={i.food_name}>
+      <button onClick={onClose} aria-label="Close" className="mb-3 w-11 h-11 rounded-full bg-ink/80 text-white text-xl flex items-center justify-center">✕</button>
+      <div onClick={e => e.stopPropagation()} className="w-full max-w-xl max-h-[85vh] overflow-y-auto bg-white rounded-t-3xl" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+        {i.image_url && !broken
+          ? <img src={i.image_url} alt={i.food_name} onError={() => setBroken(true)} className="w-full aspect-[4/3] object-cover" />
+          : <div className="w-full h-40 bg-ivory flex items-center justify-center font-serif text-6xl text-olive">{i.food_name[0]}</div>}
+        <div className="p-5 space-y-2">
+          <Dot t={i.food_type} />
+          <h2 className="font-serif text-2xl font-bold">{i.food_name}</h2>
+          <p className="font-semibold text-olive">{CURRENCY}{Number(i.price).toLocaleString()}</p>
+          {!i.is_available && <p className="inline-block text-xs text-mute border border-line rounded-full px-2 py-0.5">Currently unavailable</p>}
+          {i.description && <p className="text-mute leading-relaxed">{i.description}</p>}
+        </div>
+      </div>
+    </div>)
+}
+
 export default function PublicMenu() {
   const { slug } = useParams()
   const [state, setState] = useState<'loading' | 'error' | 'missing' | 'ok'>('loading')
@@ -15,6 +42,7 @@ export default function PublicMenu() {
   const [cats, setCats] = useState<Category[]>([])
   const [items, setItems] = useState<Item[]>([])
   const [cat, setCat] = useState('all'); const [q, setQ] = useState('')
+  const [sel, setSel] = useState<Item | null>(null)
 
   useEffect(() => {
     (async () => {
@@ -65,13 +93,13 @@ export default function PublicMenu() {
             <div className="space-y-3">
               {list.length === 0 && <p className="text-sm text-mute bg-white border border-line rounded-2xl p-4 text-center">No dishes in this category yet.</p>}
               {list.map(i => (
-                <div key={i.id} className={`bg-white border border-line rounded-2xl p-3 flex gap-3 shadow-sm ${i.is_available ? '' : 'opacity-60'}`}>
+                <div key={i.id} role="button" tabIndex={0} onClick={() => setSel(i)} onKeyDown={e => { if (e.key === 'Enter') setSel(i) }} className={`cursor-pointer bg-white border border-line rounded-2xl p-3 flex gap-3 shadow-sm ${i.is_available ? '' : 'opacity-60'}`}>
                   <div className="w-24 h-24 shrink-0 rounded-xl overflow-hidden bg-ivory flex items-center justify-center text-2xl text-olive font-serif">
                     {i.image_url ? <img src={i.image_url} alt={i.food_name} loading="lazy" decoding="async" className="w-full h-full object-cover" onError={e => { e.currentTarget.style.display = 'none' }} /> : i.food_name[0]}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between gap-2"><h3 className="font-semibold leading-tight">{i.food_name}</h3><Dot t={i.food_type} /></div>
-                    {i.description && <p className="text-sm text-mute mt-1">{i.description}</p>}
+                    {i.description && <p className="text-sm text-mute mt-1 line-clamp-2">{i.description}</p>}
                     <div className="flex items-center justify-between mt-2">
                       <span className="font-semibold text-olive">{CURRENCY}{Number(i.price).toLocaleString()}</span>
                       {!i.is_available && <span className="text-xs text-mute border border-line rounded-full px-2 py-0.5">Currently unavailable</span>}
@@ -81,5 +109,6 @@ export default function PublicMenu() {
             </div>
           </section>))}
       </main>
+      {sel && <Detail i={sel} onClose={() => setSel(null)} />}
     </div>)
-}
+    } 
