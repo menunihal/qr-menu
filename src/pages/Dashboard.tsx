@@ -85,11 +85,10 @@ function Cats({ r, cats, run }: { r: Restaurant; cats: Category[]; run: Run }) {
           <button className={btn2} disabled={i === 0} onClick={() => swap('categories', cats, i, -1, run)}>↑</button>
           <button className={btn2} disabled={i === cats.length - 1} onClick={() => swap('categories', cats, i, 1, run)}>↓</button>
           <button className={btn2} onClick={() => { const n = window.prompt('Rename category', c.category_name); if (n && n.trim()) run(supabase.from('categories').update({ category_name: n.trim() }).eq('id', c.id), 'Category renamed') }}>Rename</button>
-          <button className={btn2 + ' text-red-700'} onClick={() => { if (window.confirm(`Delete “${c.category_name}” and ALL its food items? This cannot be undone.`)) run(supabase.from('categories').delete().eq('id', c.id), 'Category deleted') }}>Delete</button>
+          <button className={btn2 + ' text-red-700'} onClick={() => { if (window.confirm(`Delete ${c.category_name} and ALL its food items? This cannot be undone.`)) run(supabase.from('categories').delete().eq('id', c.id), 'Category deleted') }}>Delete</button>
         </div>))}
     </div>)
-}
-       function Items({ r, cats, items, run, note }: { r: Restaurant; cats: Category[]; items: Item[]; run: Run; note: Note }) {
+            }function Items({ r, cats, items, run, note }: { r: Restaurant; cats: Category[]; items: Item[]; run: Run; note: Note }) {
   const [edit, setEdit] = useState<Partial<Item> | null>(null)
   if (cats.length === 0) return <p className="text-sm text-mute">Create a category first, then add food items.</p>
   if (edit) return <ItemForm r={r} cats={cats} items={items} init={edit} run={run} note={note} onDone={() => setEdit(null)} />
@@ -109,7 +108,7 @@ function Cats({ r, cats, run }: { r: Restaurant; cats: Category[]; run: Run }) {
                 <button className={btn2} disabled={idx === 0} onClick={() => swap('menu_items', list, idx, -1, run)}>↑</button>
                 <button className={btn2} disabled={idx === list.length - 1} onClick={() => swap('menu_items', list, idx, 1, run)}>↓</button>
                 <button className={btn2} onClick={() => setEdit(i)}>Edit</button>
-                <button className={btn2 + ' text-red-700'} onClick={() => { if (window.confirm(`Delete “${i.food_name}”? This cannot be undone.`)) run(supabase.from('menu_items').delete().eq('id', i.id), 'Item deleted') }}>Delete</button>
+                <button className={btn2 + ' text-red-700'} onClick={() => { if (window.confirm(`Delete ${i.food_name}? This cannot be undone.`)) run(supabase.from('menu_items').delete().eq('id', i.id), 'Item deleted') }}>Delete</button>
               </div>))}</div></section>)
       })}
     </div>)
@@ -184,4 +183,5 @@ function QR({ r }: { r: Restaurant }) {
       <p className="text-xs text-mute">This QR code never changes when you edit the menu.</p>
       {src && <a className={btn + ' inline-block'} href={src} download={`${r.public_slug}-menu-qr.png`}>Download PNG</a>}
     </div>)
-      }                                                                                                                                                                                                             }
+}
+// END OF FILE
