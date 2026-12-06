@@ -24,8 +24,9 @@ export default function Dashboard() {
   const load = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession()
     if (!session) { nav('/admin/login'); return }
-    const { data: ru, error } = await supabase.from('restaurant_users').select('restaurant_id').eq('user_id', session.user.id).limit(1).maybeSingle()
+    const { data: ru, error } = await supabase.from('restaurant_users').select('restaurant_id,role').eq('user_id', session.user.id).limit(1).maybeSingle()
     if (error || !ru) { setErr('Your account is not linked to a restaurant.'); return }
+    if (ru.role === 'kitchen') { nav('/kitchen'); return }
     const [a, b, c] = await Promise.all([
       supabase.from('restaurants').select('*').eq('id', ru.restaurant_id).single(),
       supabase.from('categories').select('*').eq('restaurant_id', ru.restaurant_id).order('display_order'),
