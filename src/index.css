@@ -2,3 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 body { @apply bg-ivory text-ink font-sans; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.card-in { animation: cardIn 0.25s ease-out; }
+@media (prefers-reduced-motion: reduce) { .card-in { animation: none; } }
