@@ -7,7 +7,7 @@ import Cats from './Cats'
 import Items from './Items'
 import Profile from './Profile'
 import QR from './QR'
-import Tables from './TablesPage'.
+import Tables from './TablesPage'
 import OrdersTab from './OrdersTab'
 
 type Tab = 'items' | 'orders' | 'cats' | 'profile' | 'qr' | 'tables'
