@@ -19,7 +19,7 @@ export default function PinGate({ token, info, onOk }: { token: string; info: Ta
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-[70vh] flex items-center justify-center p-4">
       <form onSubmit={submit} className="w-full max-w-sm bg-white border border-line rounded-2xl p-6 space-y-4 shadow-sm text-center">
         <h1 className="font-serif text-3xl font-bold">{info.restaurant_name}</h1>
         <p className="text-mute text-sm">{info.table_name}. Enter the table PIN. Ask the waiter if you don't have it.</p>
