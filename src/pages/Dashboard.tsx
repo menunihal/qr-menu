@@ -7,13 +7,16 @@ import Cats from './Cats'
 import Items from './Items'
 import Profile from './Profile'
 import QR from './QR'
-import Tables from './TablesPage'
+import Tables from './Tables'
+import OrdersTab from './OrdersTab'
+
+type Tab = 'items' | 'orders' | 'cats' | 'profile' | 'qr' | 'tables'
 
 export default function Dashboard() {
   const nav = useNavigate()
   const [r, setR] = useState<Restaurant | null>(null)
   const [cats, setCats] = useState<Category[]>([]); const [items, setItems] = useState<Item[]>([])
-  const [tab, setTab] = useState<'items' | 'cats' | 'profile' | 'qr' | 'tables'>('items')
+  const [tab, setTab] = useState<Tab>('items')
   const [msg, setMsg] = useState<{ t: 'ok' | 'err'; m: string } | null>(null)
   const [err, setErr] = useState('')
   const note: Note = (t, m) => { setMsg({ t, m }); setTimeout(() => setMsg(null), 3500) }
@@ -38,6 +41,7 @@ export default function Dashboard() {
     note('ok', ok); await load(); return true
   }
   const logout = async () => { await supabase.auth.signOut(); nav('/admin/login') }
+  const tabs: [Tab, string][] = [['items', 'Menu items'], ['orders', 'Orders'], ['cats', 'Categories'], ['profile', 'Profile'], ['qr', 'QR code'], ['tables', 'Tables']]
 
   if (err) return <div className="p-8 text-center"><p className="text-red-700">{err}</p><button className={btn2 + ' mt-4'} onClick={logout}>Sign out</button></div>
   if (!r) return <p className="p-10 text-center text-mute">Loading…</p>
@@ -50,10 +54,11 @@ export default function Dashboard() {
         <button className={btn2} onClick={logout}>Log out</button>
       </div>
       <div className="flex gap-2 mb-4 overflow-x-auto">
-        {([['items', 'Menu items'], ['cats', 'Categories'], ['profile', 'Profile'], ['qr', 'QR code'], ['tables', 'Tables']] as const).map(([k, l]) => (
+        {tabs.map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={`px-4 py-1.5 rounded-full text-sm whitespace-nowrap border ${tab === k ? 'bg-olive text-white border-olive' : 'bg-white border-line'}`}>{l}</button>))}
       </div>
       {tab === 'items' && <Items r={r} cats={cats} items={items} run={run} note={note} />}
+      {tab === 'orders' && <OrdersTab r={r} note={note} />}
       {tab === 'cats' && <Cats r={r} cats={cats} run={run} />}
       {tab === 'profile' && <Profile r={r} run={run} note={note} />}
       {tab === 'qr' && <QR r={r} />}
