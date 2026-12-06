@@ -5,7 +5,7 @@ import { money } from '../lib/order'
 import type { Restaurant } from '../lib/types'
 
 type OItem = { id: string; item_name: string; unit_price: number; quantity: number; line_total: number }
-type Ord = { id: string; order_no: number; table_name: string; status: string; payment_status: string; note: string | null; total: number; created_at: string; order_items: OItem[] }
+type Ord = { id: string; order_no: number; daily_no: number | null; table_name: string; status: string; payment_status: string; note: string | null; total: number; created_at: string; order_items: OItem[] }
 
 const NEXT: Record<string, { to: string; label: string }[]> = {
   new: [{ to: 'accepted', label: 'Accept' }, { to: 'rejected', label: 'Reject' }],
@@ -39,7 +39,7 @@ export default function OrdersTab({ r, note }: { r: Restaurant; note: Note }) {
   soundOn.current = sound
 
   const load = useCallback(async () => {
-    let query = supabase.from('orders').select('id,order_no,table_name,status,payment_status,note,total,created_at,order_items(id,item_name,unit_price,quantity,line_total)').eq('restaurant_id', r.id).order('created_at', { ascending: false }).limit(300)
+    let query = supabase.from('orders').select('id,order_no,daily_no,table_name,status,payment_status,note,total,created_at,order_items(id,item_name,unit_price,quantity,line_total)').eq('restaurant_id', r.id).order('created_at', { ascending: false }).limit(300)
     if (range !== 'all') {
       const d = new Date()
       if (range === 'today') d.setHours(0, 0, 0, 0); else d.setDate(d.getDate() - 7)
@@ -107,7 +107,7 @@ export default function OrdersTab({ r, note }: { r: Restaurant; note: Note }) {
           <div className="flex justify-between font-semibold"><span>Total</span><span>{money(o.total)}</span></div>
           <div className="flex flex-wrap gap-2 items-center">
             {(NEXT[o.status] ?? []).map(n => <button key={n.to} className={n.to === 'rejected' ? btn2 + ' text-red-700' : btn} onClick={() => setStatus(o, n.to)}>{n.label}</button>)}
-            {ACTIVE.includes(o.status) && o.status !== 'new' && <button className={btn2 + ' text-red-700'} onClick={() => { if (window.confirm(`Cancel order #${o.order_no}?`)) setStatus(o, 'cancelled') }}>Cancel</button>}
+            {ACTIVE.includes(o.status) && o.status !== 'new' && <button className={btn2 + ' text-red-700'} onClick={() => { if (window.confirm(`Cancel order #{o.daily_no ?? o.order_no}·?`)) setStatus(o, 'cancelled') }}>Cancel</button>}
             {o.status !== 'rejected' && o.status !== 'cancelled' && <button className={btn2} onClick={() => act(supabase.rpc('set_payment', { oid: o.id, ps: o.payment_status === 'paid' ? 'unpaid' : 'paid' }), 'Payment updated')}>{o.payment_status === 'paid' ? 'Paid ✓ (undo)' : 'Mark paid'}</button>}
           </div>
         </div>))}
