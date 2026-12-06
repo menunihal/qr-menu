@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { saveCart, money, type CartLine, type TableInfo } from '../lib/order'
+import { saveCart,rememberOrder, money, type CartLine, type TableInfo } from '../lib/order'
 import { btn, btn2, inp } from '../lib/ui'
 import type { Item } from '../lib/types'
 
@@ -35,6 +35,7 @@ export default function CartSheet({ token, info, pin, items, cart, setCart, onCl
       return
     }
     saveCart(token, []); setCart([])
+    rememberOrder(token, String(data.order_id))
     nav(`/t/${token}/order/${data.order_id}`)
   }
 
