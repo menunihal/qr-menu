@@ -4,6 +4,7 @@ import { loadMenu, loadCart, saveCart, money, type CartLine, type TableInfo } fr
 import type { Restaurant, Category, Item } from '../lib/types'
 import DishSheet from './DishSheet'
 import CartSheet from './CartSheet'
+import MyOrders from './MyOrders'
 
 export default function OrderMenu({ token, info, pin }: { token: string; info: TableInfo; pin: string | null }) {
   const [data, setData] = useState<{ restaurant: Restaurant; cats: Category[]; items: Item[] } | null>(null)
@@ -47,6 +48,7 @@ export default function OrderMenu({ token, info, pin }: { token: string; info: T
         <p className="text-olive text-sm font-semibold mt-1">{info.table_name}</p>
       </div>
       <div className="sticky top-0 z-10 bg-ivory pt-3 pb-2">
+        <MyOrders token={token} />
         <div className="px-4"><input type="search" placeholder="Search dishes" value={q} onChange={e => setQ(e.target.value)} className="w-full bg-white border border-line rounded-full px-4 py-2.5 text-sm outline-none" /></div>
         <div className="flex gap-2 px-4 mt-3 overflow-x-auto [scrollbar-width:none]">
           {[{ id: 'all', category_name: 'All' }, ...cats].map(c => (
