@@ -7,14 +7,16 @@ import Cats from './Cats'
 import Items from './Items'
 import Profile from './Profile'
 import QR from './QR'
-import Tables from './TablesPage'
+import Tables from './Tables'
 import OrdersTab from './OrdersTab'
+import AnalyticsTab from './AnalyticsTab'
 
-type Tab = 'items' | 'orders' | 'cats' | 'profile' | 'qr' | 'tables'
+type Tab = 'items' | 'orders' | 'analytics' | 'cats' | 'profile' | 'qr' | 'tables'
 
 export default function Dashboard() {
   const nav = useNavigate()
   const [r, setR] = useState<Restaurant | null>(null)
+  const [role, setRole] = useState('')
   const [cats, setCats] = useState<Category[]>([]); const [items, setItems] = useState<Item[]>([])
   const [tab, setTab] = useState<Tab>('items')
   const [msg, setMsg] = useState<{ t: 'ok' | 'err'; m: string } | null>(null)
@@ -27,6 +29,7 @@ export default function Dashboard() {
     const { data: ru, error } = await supabase.from('restaurant_users').select('restaurant_id,role').eq('user_id', session.user.id).limit(1).maybeSingle()
     if (error || !ru) { setErr('Your account is not linked to a restaurant.'); return }
     if (ru.role === 'kitchen') { nav('/kitchen'); return }
+    setRole(ru.role)
     const [a, b, c] = await Promise.all([
       supabase.from('restaurants').select('*').eq('id', ru.restaurant_id).single(),
       supabase.from('categories').select('*').eq('restaurant_id', ru.restaurant_id).order('display_order'),
@@ -42,7 +45,8 @@ export default function Dashboard() {
     note('ok', ok); await load(); return true
   }
   const logout = async () => { await supabase.auth.signOut(); nav('/admin/login') }
-  const tabs: [Tab, string][] = [['items', 'Menu items'], ['orders', 'Orders'], ['cats', 'Categories'], ['profile', 'Profile'], ['qr', 'QR code'], ['tables', 'Tables']]
+  const all: [Tab, string][] = [['items', 'Menu items'], ['orders', 'Orders'], ['analytics', 'Analytics'], ['cats', 'Categories'], ['profile', 'Profile'], ['qr', 'QR code'], ['tables', 'Tables']]
+  const tabs = all.filter(([k]) => k !== 'analytics' || role === 'owner')
 
   if (err) return <div className="p-8 text-center"><p className="text-red-700">{err}</p><button className={btn2 + ' mt-4'} onClick={logout}>Sign out</button></div>
   if (!r) return <p className="p-10 text-center text-mute">Loading…</p>
@@ -60,6 +64,7 @@ export default function Dashboard() {
       </div>
       {tab === 'items' && <Items r={r} cats={cats} items={items} run={run} note={note} />}
       {tab === 'orders' && <OrdersTab r={r} note={note} />}
+      {tab === 'analytics' && role === 'owner' && <AnalyticsTab r={r} note={note} />}
       {tab === 'cats' && <Cats r={r} cats={cats} run={run} />}
       {tab === 'profile' && <Profile r={r} run={run} note={note} />}
       {tab === 'qr' && <QR r={r} />}
