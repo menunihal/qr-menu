@@ -75,7 +75,7 @@ export default function AnalyticsTab({ r, note }: { r: Restaurant; note: Note })
           <Rank title="Least selling (available dishes)" rows={s.least.map(x => ({ name: x.name, n: x.qty }))} unit="sold" />
           <Rank title="Most active tables" rows={s.tables.map(x => ({ name: x.name, n: x.orders }))} unit="orders" />
           <p className="text-xs text-mute">Revenue counts only paid orders that were not cancelled or rejected. Dates use {s.timezone}.</p>
-        </>)))}
+        </>))}
     </div>)
 }
 // end
