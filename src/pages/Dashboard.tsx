@@ -7,7 +7,7 @@ import Cats from './Cats'
 import Items from './Items'
 import Profile from './Profile'
 import QR from './QR'
-import Tables from './Tables'
+import Tables from './Tablespage'
 import OrdersTab from './OrdersTab'
 import AnalyticsTab from './AnalyticsTab'
 
