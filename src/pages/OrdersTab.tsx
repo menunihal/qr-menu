@@ -1,28 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { btn, btn2, inp, type Note } from '../lib/ui'
-import { money } from '../lib/order'
+import { btn2, inp, type Note } from '../lib/ui'
 import type { Restaurant } from '../lib/types'
-
-type OItem = { id: string; item_name: string; unit_price: number; quantity: number; line_total: number }
-type Ord = { id: string; order_no: number; daily_no: number | null; table_name: string; status: string; payment_status: string; note: string | null; total: number; created_at: string; order_items: OItem[] }
-
-const NEXT: Record<string, { to: string; label: string }[]> = {
-  new: [{ to: 'accepted', label: 'Accept' }, { to: 'rejected', label: 'Reject' }],
-  accepted: [{ to: 'preparing', label: 'Start preparing' }],
-  preparing: [{ to: 'ready', label: 'Mark ready' }],
-  ready: [{ to: 'completed', label: 'Complete' }],
-}
-const ACTIVE = ['new', 'accepted', 'preparing', 'ready']
-const LABEL: Record<string, string> = { new: 'New', accepted: 'Accepted', preparing: 'Preparing', ready: 'Ready', completed: 'Completed', rejected: 'Rejected', cancelled: 'Cancelled' }
+import OrderCard, { ACTIVE, type Ord } from './OrderCard'
 
 function beep(ctx: AudioContext) {
   const o = ctx.createOscillator(); const g = ctx.createGain()
   o.connect(g); g.connect(ctx.destination); o.frequency.value = 880; g.gain.value = 0.2
   o.start(); o.stop(ctx.currentTime + 0.25)
-}
-function when(iso: string, tz?: string) {
-  try { return new Date(iso).toLocaleString([], { timeZone: tz, dateStyle: 'medium', timeStyle: 'short' }) } catch { return new Date(iso).toLocaleString() }
 }
 
 export default function OrdersTab({ r, note }: { r: Restaurant; note: Note }) {
@@ -68,6 +53,7 @@ export default function OrdersTab({ r, note }: { r: Restaurant; note: Note }) {
     note('ok', ok); await load()
   }
   const setStatus = (o: Ord, to: string) => act(supabase.rpc('set_order_status', { oid: o.id, ns: to }), 'Order updated')
+  const setPaid = (o: Ord, paid: boolean) => act(supabase.rpc('set_payment', { oid: o.id, ps: paid ? 'paid' : 'unpaid' }), 'Payment updated')
   function toggleSound() {
     if (!sound) {
       try { ctx.current = ctx.current ?? new AudioContext(); void ctx.current.resume(); beep(ctx.current) } catch { note('err', 'Sound is not supported on this device.'); return }
@@ -78,7 +64,7 @@ export default function OrdersTab({ r, note }: { r: Restaurant; note: Note }) {
   const term = q.trim().toLowerCase()
   const shown = orders.filter(o => {
     const f = filter === 'all' || (filter === 'active' ? ACTIVE.includes(o.status) : filter === 'done' ? o.status === 'completed' : ['rejected', 'cancelled'].includes(o.status))
-    return f && (!term || String(o.order_no) === term || o.table_name.toLowerCase().includes(term))
+    return f && (!term || String(o.daily_no ?? o.order_no) === term || o.table_name.toLowerCase().includes(term))
   })
   const newCount = orders.filter(o => o.status === 'new').length
 
@@ -96,21 +82,7 @@ export default function OrdersTab({ r, note }: { r: Restaurant; note: Note }) {
       <button className={btn2} onClick={toggleSound}>{sound ? 'Sound on' : 'Sound off'}</button>
       {loading && <p className="text-sm text-mute">Loading orders…</p>}
       {!loading && shown.length === 0 && <p className="text-sm text-mute">No orders here.</p>}
-      {shown.map(o => (
-        <div key={o.id} className={`bg-white rounded-xl p-3 space-y-2 border ${o.status === 'new' ? 'border-olive border-2' : 'border-line'}`}>
-          <div className="flex justify-between items-start gap-2">
-            <div><p className="font-semibold">#{o.order_no} · {o.table_name}</p><p className="text-xs text-mute">{when(o.created_at, tz)}</p></div>
-            <span className="text-xs border border-line rounded-full px-2 py-0.5">{LABEL[o.status] ?? o.status}</span>
-          </div>
-          <div className="text-sm space-y-0.5">{o.order_items.map(i => <div key={i.id} className="flex justify-between"><span>{i.quantity} × {i.item_name}</span><span>{money(i.line_total)}</span></div>)}</div>
-          {o.note && <p className="text-sm bg-ivory rounded-lg px-2 py-1">Note: {o.note}</p>}
-          <div className="flex justify-between font-semibold"><span>Total</span><span>{money(o.total)}</span></div>
-          <div className="flex flex-wrap gap-2 items-center">
-            {(NEXT[o.status] ?? []).map(n => <button key={n.to} className={n.to === 'rejected' ? btn2 + ' text-red-700' : btn} onClick={() => setStatus(o, n.to)}>{n.label}</button>)}
-            {ACTIVE.includes(o.status) && o.status !== 'new' && <button className={btn2 + ' text-red-700'} onClick={() => { if (window.confirm(`Cancel order #{o.daily_no ?? o.order_no}·?`)) setStatus(o, 'cancelled') }}>Cancel</button>}
-            {o.status !== 'rejected' && o.status !== 'cancelled' && <button className={btn2} onClick={() => act(supabase.rpc('set_payment', { oid: o.id, ps: o.payment_status === 'paid' ? 'unpaid' : 'paid' }), 'Payment updated')}>{o.payment_status === 'paid' ? 'Paid ✓ (undo)' : 'Mark paid'}</button>}
-          </div>
-        </div>))}
+      {shown.map(o => <OrderCard key={o.id} o={o} tz={tz} onStatus={setStatus} onPaid={setPaid} />)}
     </div>)
 }
 // end
